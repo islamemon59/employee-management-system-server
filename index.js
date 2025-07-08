@@ -1,4 +1,4 @@
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -54,10 +54,30 @@ async function run() {
       }
     });
 
+    //employee data get throw email query
+    app.get("/employee-work-data", async (req, res) => {
+      const email = req.query.email;
+      console.log(email);
+      const filter = { email };
+      const result = await employeesWorkDataCollection.find(filter).toArray();
+      res.send(result);
+    });
+
+    //employee work data posted
     app.post("/employee-work-data", async (req, res) => {
       const newData = req.body;
 
       const result = await employeesWorkDataCollection.insertOne(newData);
+
+      res.send(result);
+    });
+
+    // employee single data delete throw id
+    app.delete("/employee-work-data/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+
+      const result = await employeesWorkDataCollection.deleteOne(filter);
 
       res.send(result);
     });
