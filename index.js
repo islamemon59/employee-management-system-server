@@ -20,7 +20,39 @@ const client = new MongoClient(process.env.MONGODB_URI, {
 
 async function run() {
   try {
-    
+    const db = client.db("employeeDB");
+    const employeesCollection = db.collection("employees");
+
+    //inserted new employeeData
+    app.post("/employee-data", async (req, res) => {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ message: "Missing name, email or uid" });
+      }
+
+      try {
+        const existingUser = await employeesCollection.findOne({ email });
+
+        if (existingUser) {
+          return res
+            .status(200)
+            .json({ message: "User already exists", user: existingUser });
+        }
+
+        const newEmployee = req.body;
+
+        await employeesCollection.insertOne(newEmployee);
+        return res.status(200).json({
+          message: "Employee created successfully",
+          employee: newEmployee,
+        });
+      } catch (error) {
+        console.error("User insert error:", err);
+        return res.status(500).json({ message: "Internal server error" });
+      }
+    });
+
     await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
