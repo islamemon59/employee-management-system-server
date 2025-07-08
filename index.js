@@ -22,6 +22,7 @@ async function run() {
   try {
     const db = client.db("employeeDB");
     const employeesCollection = db.collection("employees");
+    const employeesWorkDataCollection = db.collection("employeesWorkData");
 
     //inserted new employeeData
     app.post("/employee-data", async (req, res) => {
@@ -51,6 +52,14 @@ async function run() {
         console.error("User insert error:", err);
         return res.status(500).json({ message: "Internal server error" });
       }
+    });
+
+    app.post("/employee-work-data", async (req, res) => {
+      const newData = req.body;
+
+      const result = await employeesWorkDataCollection.insertOne(newData);
+
+      res.send(result);
     });
 
     await client.db("admin").command({ ping: 1 });
