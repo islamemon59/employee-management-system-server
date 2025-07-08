@@ -72,6 +72,19 @@ async function run() {
       res.send(result);
     });
 
+    app.put("/employee-work-data/:id", async (req, res) => {
+      const id = req.params.id;
+      const updatedData = req.body;
+      const filter = {_id: new ObjectId(id)}
+
+      const updatedDoc = {
+        $set: updatedData
+      }
+
+      const result = await employeesWorkDataCollection.updateOne(filter, updatedDoc)
+      res.send(result)
+    })
+
     // employee single data delete throw id
     app.delete("/employee-work-data/:id", async (req, res) => {
       const id = req.params.id;
