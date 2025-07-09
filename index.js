@@ -39,7 +39,19 @@ async function run() {
       res.send(result);
     });
 
-    
+    // employee fired api
+    app.patch("/fired/employee/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const updateDoc = {
+        $set: { isFire: "Fired" },
+      };
+      const result = await employeesCollection.updateOne(
+        filter,
+        updateDoc
+      );
+      res.send(result);
+    });
 
     //employee role updated
     app.patch("/update/employee/role/:id", async (req, res) => {
