@@ -24,6 +24,13 @@ async function run() {
     const employeesCollection = db.collection("employees");
     const employeesWorkDataCollection = db.collection("employeesWorkData");
 
+    //get all employee data
+    app.get("/all-employee-data", async (req, res) => {
+      const filter = { role: "Employee" };
+      const result = await employeesCollection.find(filter).toArray();
+      res.send(result);
+    });
+
     //inserted new employeeData
     app.post("/employee-data", async (req, res) => {
       const { email } = req.body;
@@ -75,15 +82,18 @@ async function run() {
     app.put("/employee-work-data/:id", async (req, res) => {
       const id = req.params.id;
       const updatedData = req.body;
-      const filter = {_id: new ObjectId(id)}
+      const filter = { _id: new ObjectId(id) };
 
       const updatedDoc = {
-        $set: updatedData
-      }
+        $set: updatedData,
+      };
 
-      const result = await employeesWorkDataCollection.updateOne(filter, updatedDoc)
-      res.send(result)
-    })
+      const result = await employeesWorkDataCollection.updateOne(
+        filter,
+        updatedDoc
+      );
+      res.send(result);
+    });
 
     // employee single data delete throw id
     app.delete("/employee-work-data/:id", async (req, res) => {
