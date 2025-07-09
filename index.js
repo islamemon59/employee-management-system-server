@@ -185,6 +185,14 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/unpaid/employee", async (req, res) => {
+      const status = req.query.status;
+      const filter = {status}
+
+      const result = await employeePaymentRequest.find(filter).toArray()
+      res.send(result)
+    })
+
     app.post("/employee/payment/request", async (req, res) => {
       const payRequestData = req.body;
 
