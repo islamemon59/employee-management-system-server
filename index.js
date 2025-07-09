@@ -31,13 +31,21 @@ async function run() {
       res.send(result);
     });
 
+    //get single employee data
+    app.get("/all-employee-data", async (req, res) => {
+      const filter = { role: "Employee" };
+      const result = await employeesCollection.find(filter).toArray();
+      res.send(result);
+    });
+
+    //employee status update
     app.patch("/employee/update/status/:id", async (req, res) => {
       const id = req.params.id;
 
       const filter = { _id: new ObjectId(id) };
       const updatedDoc = {
         $set: {
-          status: "verified"
+          status: "verified",
         },
       };
 
@@ -82,6 +90,27 @@ async function run() {
       const filter = { email };
       const result = await employeesWorkDataCollection.find(filter).toArray();
       res.send(result);
+    });
+
+    // server.js or routes/work.js
+    app.get("/api/employee-work-data", async (req, res) => {
+      try {
+        const { name, month } = req.query;
+
+        const query = {};
+        if (name) query.name = name;
+        if (month) {
+          query.date = {
+            $regex: new RegExp(`\\s${month.substr(0, 3)}\\s`, "i"),
+          };
+        }
+
+        const result = await employeesWorkDataCollection.find(query).toArray();
+        res.send(result);
+      } catch (error) {
+        console.error(error);
+        res.status(500).send("Server error");
+      }
     });
 
     //employee work data posted
