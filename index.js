@@ -32,6 +32,30 @@ async function run() {
       res.send(result);
     });
 
+    //all verified employee
+    app.get("/all/verified/employee", async (req, res) => {
+      const status = req.query.status;
+      const result = await employeesCollection.find({ status }).toArray();
+      res.send(result);
+    });
+
+    
+
+    //employee role updated
+    app.patch("/update/employee/role/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+
+      const updatedDoc = {
+        $set: {
+          role: "HR",
+        },
+      };
+
+      const result = await employeesCollection.updateOne(query, updatedDoc);
+      res.send(result);
+    });
+
     //get single employee data
     app.get("/all-employee-data", async (req, res) => {
       const filter = { role: "Employee" };
