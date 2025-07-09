@@ -31,6 +31,20 @@ async function run() {
       res.send(result);
     });
 
+    app.patch("/employee/update/status/:id", async (req, res) => {
+      const id = req.params.id;
+
+      const filter = { _id: new ObjectId(id) };
+      const updatedDoc = {
+        $set: {
+          status: "verified"
+        },
+      };
+
+      const result = await employeesCollection.updateOne(filter, updatedDoc);
+      res.send(result);
+    });
+
     //inserted new employeeData
     app.post("/employee-data", async (req, res) => {
       const { email } = req.body;
