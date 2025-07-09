@@ -23,6 +23,7 @@ async function run() {
     const db = client.db("employeeDB");
     const employeesCollection = db.collection("employees");
     const employeesWorkDataCollection = db.collection("employeesWorkData");
+    const employeePaymentRequest = db.collection("paymentRequest");
 
     //get all employee data
     app.get("/all-employee-data", async (req, res) => {
@@ -145,6 +146,13 @@ async function run() {
 
       const result = await employeesWorkDataCollection.deleteOne(filter);
 
+      res.send(result);
+    });
+
+    app.post("/employee/payment/request", async (req, res) => {
+      const payRequestData = req.body;
+
+      const result = await employeePaymentRequest.insertOne(payRequestData);
       res.send(result);
     });
 
