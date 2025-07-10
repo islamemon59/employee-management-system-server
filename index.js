@@ -285,6 +285,14 @@ async function run() {
       res.send(result);
     });
 
+    //get employee completed payment data
+    app.get("/employee/payment/data", async (req, res) => {
+      const email = req.query.email;
+      const result = await employeePaymentData.find({email}).toArray()
+      res.send(result)
+    })
+
+    //employee payment request
     app.post("/employee/payment/request", async (req, res) => {
       const payRequestData = req.body;
 
