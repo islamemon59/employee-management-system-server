@@ -3,11 +3,39 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 dotenv.config();
+const { default: Stripe } = require("stripe");
+const admin = require("./firebase-admin-key.json");
 const app = express();
 const port = process.env.PORT || 3000;
 
+const stripe = require("stripe")(process.env.PAYMENT_GATEWAY_KEY);
 app.use(cors());
 app.use(express.json());
+
+const serviceAccount = require("path/to/serviceAccountKey.json");
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+});
+
+const verifyToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).send("Unauthorized: No token provided");
+  }
+
+  const idToken = authHeader.split(" ")[1];
+
+  try {
+    const decoded = await admin.auth().verifyIdToken(idToken);
+    req.decoded = decoded; // attach user info to request
+    next();
+  } catch (error) {
+    console.error("Token verification failed:", error);
+    res.status(403).send("Forbidden: Invalid token");
+  }
+};
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(process.env.MONGODB_URI, {
@@ -24,6 +52,64 @@ async function run() {
     const employeesCollection = db.collection("employees");
     const employeesWorkDataCollection = db.collection("employeesWorkData");
     const employeePaymentRequest = db.collection("paymentRequest");
+
+    //verify admin
+
+    const verifyAdmin = async (req, res, next) => {
+      const email = req?.decoded?.email;
+
+      if (!email) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      try {
+        const user = await employeesCollection.findOne({ email });
+
+        if (user.role === "Admin") {
+          next();
+        }
+      } catch (error) {
+        res.status(500).json({ message: "Server error" });
+      }
+    };
+
+    // verify HR
+    const verifyHr = async (req, res, next) => {
+      const email = req?.decoded?.email;
+
+      if (!email) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      try {
+        const user = await employeesCollection.findOne({ email });
+
+        if (user.role === "HR") {
+          next();
+        }
+      } catch (error) {
+        res.status(500).json({ message: "Server error" });
+      }
+    };
+
+    // verify employee
+    const verifyEmployee = async (req, res, next) => {
+      const email = req?.decoded?.email;
+
+      if (!email) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      try {
+        const user = await employeesCollection.findOne({ email });
+
+        if (user.role === "Employee") {
+          next();
+        }
+      } catch (error) {
+        res.status(500).json({ message: "Server error" });
+      }
+    };
 
     //get all employee data
     app.get("/all-employee-data", async (req, res) => {
@@ -46,10 +132,7 @@ async function run() {
       const updateDoc = {
         $set: { isFire: "Fired" },
       };
-      const result = await employeesCollection.updateOne(
-        filter,
-        updateDoc
-      );
+      const result = await employeesCollection.updateOne(filter, updateDoc);
       res.send(result);
     });
 
@@ -187,17 +270,51 @@ async function run() {
 
     app.get("/unpaid/employee", async (req, res) => {
       const status = req.query.status;
-      const filter = {status}
+      const filter = { status };
 
-      const result = await employeePaymentRequest.find(filter).toArray()
-      res.send(result)
-    })
+      const result = await employeePaymentRequest.find(filter).toArray();
+      res.send(result);
+    });
+
+    app.get("/user/role", async (req, res) => {
+      const email = req.query.email;
+      const filter = { email };
+
+      const result = await employeesCollection.findOne(filter);
+      res.send(result);
+    });
 
     app.post("/employee/payment/request", async (req, res) => {
       const payRequestData = req.body;
 
       const result = await employeePaymentRequest.insertOne(payRequestData);
       res.send(result);
+    });
+
+    // Endpoint to create a payment intent
+    app.post("/create-payment-intent", async (req, res) => {
+      try {
+        const salaryInCents = req.body.salaryInCents;
+        console.log(salaryInCents);
+
+        if (!salaryInCents || isNaN(salaryInCents)) {
+          return res.status(400).json({ error: "Invalid amount" });
+        }
+
+        // Create a PaymentIntent with the specified amount and currency
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: salaryInCents,
+          currency: "usd",
+          payment_method_types: ["card"],
+        });
+
+        // Send the client secret to the client
+        res.json({
+          clientSecret: paymentIntent.client_secret,
+        });
+      } catch (error) {
+        res.status(400).json({ error: error.message });
+      }
     });
 
     await client.db("admin").command({ ping: 1 });
