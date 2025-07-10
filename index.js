@@ -4,7 +4,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 dotenv.config();
 const { default: Stripe } = require("stripe");
-const admin = require("./firebase-admin-key.json");
+const admin = require("firebase-admin");
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -12,7 +12,7 @@ const stripe = require("stripe")(process.env.PAYMENT_GATEWAY_KEY);
 app.use(cors());
 app.use(express.json());
 
-const serviceAccount = require("path/to/serviceAccountKey.json");
+const serviceAccount = require("./firebase-admin-key.json");
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -52,6 +52,7 @@ async function run() {
     const employeesCollection = db.collection("employees");
     const employeesWorkDataCollection = db.collection("employeesWorkData");
     const employeePaymentRequest = db.collection("paymentRequest");
+    const employeePaymentData = db.collection("paymentData");
 
     //verify admin
 
@@ -291,15 +292,35 @@ async function run() {
       res.send(result);
     });
 
+    //employee payment data added in new collection
+    app.post("/employee/payment/data/:id", async (req, res) => {
+      const paymentData = req.body;
+      const id = req.params.id;
+      const result = await employeePaymentData.insertOne(paymentData);
+      res.send(result);
+
+      const updatedDoc = {
+        $set: {
+          paidAt: new Date().toISOString(),
+        },
+      };
+
+      const payment = await employeePaymentRequest.updateOne(
+        { id },
+        updatedDoc
+      );
+      res.send(payment);
+    });
+
     // Endpoint to create a payment intent
     app.post("/create-payment-intent", async (req, res) => {
       try {
         const salaryInCents = req.body.salaryInCents;
         console.log(salaryInCents);
 
-        if (!salaryInCents || isNaN(salaryInCents)) {
-          return res.status(400).json({ error: "Invalid amount" });
-        }
+        // if (!salaryInCents || isNaN(salaryInCents)) {
+        //   return res.status(400).json({ error: "Invalid amount" });
+        // }
 
         // Create a PaymentIntent with the specified amount and currency
         const paymentIntent = await stripe.paymentIntents.create({
@@ -313,6 +334,7 @@ async function run() {
           clientSecret: paymentIntent.client_secret,
         });
       } catch (error) {
+        console.log(error);
         res.status(400).json({ error: error.message });
       }
     });
