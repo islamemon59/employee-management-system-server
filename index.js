@@ -53,9 +53,9 @@ async function run() {
     const employeesWorkDataCollection = db.collection("employeesWorkData");
     const employeePaymentRequest = db.collection("paymentRequest");
     const employeePaymentData = db.collection("paymentData");
+    const employeeMessage = db.collection("message");
 
     //verify admin
-
     const verifyAdmin = async (req, res, next) => {
       const email = req?.decoded?.email;
 
@@ -152,6 +152,14 @@ async function run() {
       res.send(result);
     });
 
+    //single employee payment data
+    app.get("/single/employee/data/:id", async (req, res) => {
+      const id = req.params.id;
+
+      const result = await employeePaymentData.find({ id }).toArray();
+      res.send(result);
+    });
+
     //get single employee data
     app.get("/all-employee-data", async (req, res) => {
       const filter = { role: "Employee" };
@@ -243,6 +251,7 @@ async function run() {
       res.send(result);
     });
 
+    // update employee work data
     app.put("/employee-work-data/:id", async (req, res) => {
       const id = req.params.id;
       const updatedData = req.body;
@@ -269,6 +278,7 @@ async function run() {
       res.send(result);
     });
 
+    // get unpaid employee data
     app.get("/unpaid/employee", async (req, res) => {
       const status = req.query.status;
       const filter = { status };
@@ -277,6 +287,7 @@ async function run() {
       res.send(result);
     });
 
+    //getting user role to set role
     app.get("/user/role", async (req, res) => {
       const email = req.query.email;
       const filter = { email };
@@ -288,9 +299,9 @@ async function run() {
     //get employee completed payment data
     app.get("/employee/payment/data", async (req, res) => {
       const email = req.query.email;
-      const result = await employeePaymentData.find({email}).toArray()
-      res.send(result)
-    })
+      const result = await employeePaymentData.find({ email }).toArray();
+      res.send(result);
+    });
 
     //employee payment request
     app.post("/employee/payment/request", async (req, res) => {
@@ -313,8 +324,10 @@ async function run() {
         },
       };
 
+      const filter = { _id: new ObjectId(id) };
+
       const payment = await employeePaymentRequest.updateOne(
-        { id },
+        filter,
         updatedDoc
       );
       res.send(payment);
@@ -345,6 +358,13 @@ async function run() {
         console.log(error);
         res.status(400).json({ error: error.message });
       }
+    });
+
+    app.post("/api/contact-messages", async (req, res) => {
+      const data = req.body;
+
+      const result = await employeeMessage.insertOne(data);
+      res.send(result);
     });
 
     await client.db("admin").command({ ping: 1 });
