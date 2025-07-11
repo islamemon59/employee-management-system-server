@@ -296,6 +296,14 @@ async function run() {
       res.send(result);
     });
 
+    //get employee details for bar chart
+    app.get("/employee/details/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = {_id: new ObjectId(id)};
+      const result = await employeesCollection.findOne(filter)
+      res.send(result)
+    })
+
     //get employee completed payment data
     app.get("/employee/payment/data", async (req, res) => {
       const email = req.query.email;
@@ -337,11 +345,6 @@ async function run() {
     app.post("/create-payment-intent", async (req, res) => {
       try {
         const salaryInCents = req.body.salaryInCents;
-        console.log(salaryInCents);
-
-        // if (!salaryInCents || isNaN(salaryInCents)) {
-        //   return res.status(400).json({ error: "Invalid amount" });
-        // }
 
         // Create a PaymentIntent with the specified amount and currency
         const paymentIntent = await stripe.paymentIntents.create({
