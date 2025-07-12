@@ -126,31 +126,61 @@ async function run() {
       res.send(result);
     });
 
+    //increase employee salary
+    app.patch(
+      "/increase/employee/salary/:id",
+      verifyToken,
+      verifyAdmin,
+      async (req, res) => {
+        const id = req.params.id;
+        const newSalary = req.body.newSalary;
+        const filter = { _id: new ObjectId(id) };
+        const updatedDoc = {
+          $set: {
+            salary: newSalary,
+          },
+        };
+
+        const result = await employeesCollection.updateOne(filter, updatedDoc);
+        res.send(result);
+      }
+    );
+
     // employee fired api
-    app.patch("/fired/employee/:id", verifyToken, verifyAdmin, async (req, res) => {
-      const id = req.params.id;
-      const filter = { _id: new ObjectId(id) };
-      const updateDoc = {
-        $set: { isFire: "Fired" },
-      };
-      const result = await employeesCollection.updateOne(filter, updateDoc);
-      res.send(result);
-    });
+    app.patch(
+      "/fired/employee/:id",
+      verifyToken,
+      verifyAdmin,
+      async (req, res) => {
+        const id = req.params.id;
+        const filter = { _id: new ObjectId(id) };
+        const updateDoc = {
+          $set: { isFire: "Fired" },
+        };
+        const result = await employeesCollection.updateOne(filter, updateDoc);
+        res.send(result);
+      }
+    );
 
     //employee role updated
-    app.patch("/update/employee/role/:id", verifyToken, verifyAdmin, async (req, res) => {
-      const id = req.params.id;
-      const query = { _id: new ObjectId(id) };
+    app.patch(
+      "/update/employee/role/:id",
+      verifyToken,
+      verifyAdmin,
+      async (req, res) => {
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id) };
 
-      const updatedDoc = {
-        $set: {
-          role: "HR",
-        },
-      };
+        const updatedDoc = {
+          $set: {
+            role: "HR",
+          },
+        };
 
-      const result = await employeesCollection.updateOne(query, updatedDoc);
-      res.send(result);
-    });
+        const result = await employeesCollection.updateOne(query, updatedDoc);
+        res.send(result);
+      }
+    );
 
     //single employee payment data
     app.get("/single/employee/data/:id", verifyToken, async (req, res) => {
@@ -168,19 +198,24 @@ async function run() {
     });
 
     //employee status update
-    app.patch("/employee/update/status/:id", verifyToken, verifyHr, async (req, res) => {
-      const id = req.params.id;
+    app.patch(
+      "/employee/update/status/:id",
+      verifyToken,
+      verifyHr,
+      async (req, res) => {
+        const id = req.params.id;
 
-      const filter = { _id: new ObjectId(id) };
-      const updatedDoc = {
-        $set: {
-          status: "verified",
-        },
-      };
+        const filter = { _id: new ObjectId(id) };
+        const updatedDoc = {
+          $set: {
+            status: "verified",
+          },
+        };
 
-      const result = await employeesCollection.updateOne(filter, updatedDoc);
-      res.send(result);
-    });
+        const result = await employeesCollection.updateOne(filter, updatedDoc);
+        res.send(result);
+      }
+    );
 
     //inserted new employeeData
     app.post("/employee-data", verifyToken, async (req, res) => {
@@ -244,40 +279,55 @@ async function run() {
     });
 
     //employee work data posted
-    app.post("/employee-work-data", verifyToken, verifyEmployee, async (req, res) => {
-      const newData = req.body;
+    app.post(
+      "/employee-work-data",
+      verifyToken,
+      verifyEmployee,
+      async (req, res) => {
+        const newData = req.body;
 
-      const result = await employeesWorkDataCollection.insertOne(newData);
+        const result = await employeesWorkDataCollection.insertOne(newData);
 
-      res.send(result);
-    });
+        res.send(result);
+      }
+    );
 
     // update employee work data
-    app.put("/employee-work-data/:id", verifyToken, verifyEmployee, async (req, res) => {
-      const id = req.params.id;
-      const updatedData = req.body;
-      const filter = { _id: new ObjectId(id) };
+    app.put(
+      "/employee-work-data/:id",
+      verifyToken,
+      verifyEmployee,
+      async (req, res) => {
+        const id = req.params.id;
+        const updatedData = req.body;
+        const filter = { _id: new ObjectId(id) };
 
-      const updatedDoc = {
-        $set: updatedData,
-      };
+        const updatedDoc = {
+          $set: updatedData,
+        };
 
-      const result = await employeesWorkDataCollection.updateOne(
-        filter,
-        updatedDoc
-      );
-      res.send(result);
-    });
+        const result = await employeesWorkDataCollection.updateOne(
+          filter,
+          updatedDoc
+        );
+        res.send(result);
+      }
+    );
 
     // employee single data delete throw id
-    app.delete("/employee-work-data/:id", verifyToken, verifyEmployee, async (req, res) => {
-      const id = req.params.id;
-      const filter = { _id: new ObjectId(id) };
+    app.delete(
+      "/employee-work-data/:id",
+      verifyToken,
+      verifyEmployee,
+      async (req, res) => {
+        const id = req.params.id;
+        const filter = { _id: new ObjectId(id) };
 
-      const result = await employeesWorkDataCollection.deleteOne(filter);
+        const result = await employeesWorkDataCollection.deleteOne(filter);
 
-      res.send(result);
-    });
+        res.send(result);
+      }
+    );
 
     // get unpaid employee data
     app.get("/unpaid/employee", verifyToken, async (req, res) => {
@@ -320,34 +370,44 @@ async function run() {
     });
 
     //employee payment request
-    app.post("/employee/payment/request", verifyToken, verifyHr, async (req, res) => {
-      const payRequestData = req.body;
+    app.post(
+      "/employee/payment/request",
+      verifyToken,
+      verifyHr,
+      async (req, res) => {
+        const payRequestData = req.body;
 
-      const result = await employeePaymentRequest.insertOne(payRequestData);
-      res.send(result);
-    });
+        const result = await employeePaymentRequest.insertOne(payRequestData);
+        res.send(result);
+      }
+    );
 
     //employee payment data added in new collection
-    app.post("/employee/payment/data/:id", verifyToken, verifyAdmin, async (req, res) => {
-      const paymentData = req.body;
-      const id = req.params.id;
-      const result = await employeePaymentData.insertOne(paymentData);
-      res.send(result);
+    app.post(
+      "/employee/payment/data/:id",
+      verifyToken,
+      verifyAdmin,
+      async (req, res) => {
+        const paymentData = req.body;
+        const id = req.params.id;
+        const result = await employeePaymentData.insertOne(paymentData);
+        res.send(result);
 
-      const updatedDoc = {
-        $set: {
-          paidAt: new Date().toISOString(),
-        },
-      };
+        const updatedDoc = {
+          $set: {
+            paidAt: new Date().toISOString(),
+          },
+        };
 
-      const filter = { _id: new ObjectId(id) };
+        const filter = { _id: new ObjectId(id) };
 
-      const payment = await employeePaymentRequest.updateOne(
-        filter,
-        updatedDoc
-      );
-      res.send(payment);
-    });
+        const payment = await employeePaymentRequest.updateOne(
+          filter,
+          updatedDoc
+        );
+        res.send(payment);
+      }
+    );
 
     // Endpoint to create a payment intent
     app.post("/create-payment-intent", async (req, res) => {
