@@ -113,21 +113,21 @@ async function run() {
     };
 
     //get all employee data
-    app.get("/all-employee-data", async (req, res) => {
+    app.get("/all-employee-data", verifyToken, async (req, res) => {
       const filter = { role: "Employee" };
       const result = await employeesCollection.find(filter).toArray();
       res.send(result);
     });
 
     //all verified employee
-    app.get("/all/verified/employee", async (req, res) => {
+    app.get("/all/verified/employee", verifyToken, async (req, res) => {
       const status = req.query.status;
       const result = await employeesCollection.find({ status }).toArray();
       res.send(result);
     });
 
     // employee fired api
-    app.patch("/fired/employee/:id", async (req, res) => {
+    app.patch("/fired/employee/:id", verifyToken, verifyAdmin, async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
       const updateDoc = {
@@ -138,7 +138,7 @@ async function run() {
     });
 
     //employee role updated
-    app.patch("/update/employee/role/:id", async (req, res) => {
+    app.patch("/update/employee/role/:id", verifyToken, verifyAdmin, async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
 
@@ -153,7 +153,7 @@ async function run() {
     });
 
     //single employee payment data
-    app.get("/single/employee/data/:id", async (req, res) => {
+    app.get("/single/employee/data/:id", verifyToken, async (req, res) => {
       const id = req.params.id;
 
       const result = await employeePaymentData.find({ id }).toArray();
@@ -161,14 +161,14 @@ async function run() {
     });
 
     //get single employee data
-    app.get("/all-employee-data", async (req, res) => {
+    app.get("/all-employee-data", verifyToken, async (req, res) => {
       const filter = { role: "Employee" };
       const result = await employeesCollection.find(filter).toArray();
       res.send(result);
     });
 
     //employee status update
-    app.patch("/employee/update/status/:id", async (req, res) => {
+    app.patch("/employee/update/status/:id", verifyToken, verifyHr, async (req, res) => {
       const id = req.params.id;
 
       const filter = { _id: new ObjectId(id) };
@@ -183,7 +183,7 @@ async function run() {
     });
 
     //inserted new employeeData
-    app.post("/employee-data", async (req, res) => {
+    app.post("/employee-data", verifyToken, async (req, res) => {
       const { email } = req.body;
       console.log(email);
 
@@ -214,7 +214,7 @@ async function run() {
     });
 
     //employee data get throw email query
-    app.get("/employee-work-data", async (req, res) => {
+    app.get("/employee-work-data", verifyToken, async (req, res) => {
       const email = req.query.email;
       console.log(email);
       const filter = { email };
@@ -223,7 +223,7 @@ async function run() {
     });
 
     // server.js or routes/work.js
-    app.get("/api/employee-work-data", async (req, res) => {
+    app.get("/api/employee-work-data", verifyToken, async (req, res) => {
       try {
         const { name, month } = req.query;
 
@@ -244,7 +244,7 @@ async function run() {
     });
 
     //employee work data posted
-    app.post("/employee-work-data", async (req, res) => {
+    app.post("/employee-work-data", verifyToken, verifyEmployee, async (req, res) => {
       const newData = req.body;
 
       const result = await employeesWorkDataCollection.insertOne(newData);
@@ -253,7 +253,7 @@ async function run() {
     });
 
     // update employee work data
-    app.put("/employee-work-data/:id", async (req, res) => {
+    app.put("/employee-work-data/:id", verifyToken, verifyEmployee, async (req, res) => {
       const id = req.params.id;
       const updatedData = req.body;
       const filter = { _id: new ObjectId(id) };
@@ -270,7 +270,7 @@ async function run() {
     });
 
     // employee single data delete throw id
-    app.delete("/employee-work-data/:id", async (req, res) => {
+    app.delete("/employee-work-data/:id", verifyToken, verifyEmployee, async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
 
@@ -280,7 +280,7 @@ async function run() {
     });
 
     // get unpaid employee data
-    app.get("/unpaid/employee", async (req, res) => {
+    app.get("/unpaid/employee", verifyToken, async (req, res) => {
       const status = req.query.status;
       const filter = { status };
 
@@ -289,7 +289,7 @@ async function run() {
     });
 
     //getting user role to set role
-    app.get("/user/role", async (req, res) => {
+    app.get("/user/role", verifyToken, async (req, res) => {
       const email = req.query.email;
       const filter = { email };
 
@@ -298,7 +298,7 @@ async function run() {
     });
 
     //get employee details for bar chart
-    app.get("/employee/details/:id", async (req, res) => {
+    app.get("/employee/details/:id", verifyToken, async (req, res) => {
       const id = req.params.id;
       const filter = { _id: new ObjectId(id) };
       const result = await employeesCollection.findOne(filter);
@@ -306,7 +306,7 @@ async function run() {
     });
 
     //get employee completed payment data
-    app.get("/employee/payment/data", async (req, res) => {
+    app.get("/employee/payment/data", verifyToken, async (req, res) => {
       const email = req.query.email;
       const page = parseInt(req.query.page);
       const size = parseInt(req.query.size);
@@ -320,7 +320,7 @@ async function run() {
     });
 
     //employee payment request
-    app.post("/employee/payment/request", async (req, res) => {
+    app.post("/employee/payment/request", verifyToken, verifyHr, async (req, res) => {
       const payRequestData = req.body;
 
       const result = await employeePaymentRequest.insertOne(payRequestData);
@@ -328,7 +328,7 @@ async function run() {
     });
 
     //employee payment data added in new collection
-    app.post("/employee/payment/data/:id", async (req, res) => {
+    app.post("/employee/payment/data/:id", verifyToken, verifyAdmin, async (req, res) => {
       const paymentData = req.body;
       const id = req.params.id;
       const result = await employeePaymentData.insertOne(paymentData);
