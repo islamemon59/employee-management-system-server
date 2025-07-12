@@ -185,6 +185,7 @@ async function run() {
     //inserted new employeeData
     app.post("/employee-data", async (req, res) => {
       const { email } = req.body;
+      console.log(email);
 
       if (!email) {
         return res.status(400).json({ message: "Missing name, email or uid" });
@@ -309,16 +310,13 @@ async function run() {
       const email = req.query.email;
       const page = parseInt(req.query.page);
       const size = parseInt(req.query.size);
-      console.log("pagination data", req.query);
       const count = await employeePaymentData.estimatedDocumentCount({ email });
       const result = await employeePaymentData
         .find({ email })
         .skip(page * size)
         .limit(size)
         .toArray();
-        console.log("319", count);
-      res.send({result, document: count});
-      console.log({result, document: count});
+      res.send({ result, document: count });
     });
 
     //employee payment request
@@ -373,6 +371,21 @@ async function run() {
       }
     });
 
+    //get visitor message
+    app.get("/api/contact-messages", async (req, res) => {
+      try {
+        const messages = await employeeMessage
+          .find()
+          .sort({ createdAt: -1 })
+          .toArray();
+        res.json(messages);
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Failed to fetch messages" });
+      }
+    });
+
+    //store data visitor message
     app.post("/api/contact-messages", async (req, res) => {
       const data = req.body;
 
