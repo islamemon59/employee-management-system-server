@@ -299,16 +299,26 @@ async function run() {
     //get employee details for bar chart
     app.get("/employee/details/:id", async (req, res) => {
       const id = req.params.id;
-      const filter = {_id: new ObjectId(id)};
-      const result = await employeesCollection.findOne(filter)
-      res.send(result)
-    })
+      const filter = { _id: new ObjectId(id) };
+      const result = await employeesCollection.findOne(filter);
+      res.send(result);
+    });
 
     //get employee completed payment data
     app.get("/employee/payment/data", async (req, res) => {
       const email = req.query.email;
-      const result = await employeePaymentData.find({ email }).toArray();
-      res.send(result);
+      const page = parseInt(req.query.page);
+      const size = parseInt(req.query.size);
+      console.log("pagination data", req.query);
+      const count = await employeePaymentData.estimatedDocumentCount({ email });
+      const result = await employeePaymentData
+        .find({ email })
+        .skip(page * size)
+        .limit(size)
+        .toArray();
+        console.log("319", count);
+      res.send({result, document: count});
+      console.log({result, document: count});
     });
 
     //employee payment request
