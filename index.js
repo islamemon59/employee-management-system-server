@@ -12,7 +12,10 @@ const stripe = require("stripe")(process.env.PAYMENT_GATEWAY_KEY);
 app.use(cors());
 app.use(express.json());
 
-const serviceAccount = require("./firebase-admin-key.json");
+const decoded = Buffer.from(process.env.FB_SERVICE_KEY, "base64").toString(
+  "utf8"
+);
+const serviceAccount = JSON.parse(decoded);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -32,7 +35,6 @@ const verifyToken = async (req, res, next) => {
     req.decoded = decoded; // attach user info to request
     next();
   } catch (error) {
-    console.error("Token verification failed:", error);
     res.status(403).send("Forbidden: Invalid token");
   }
 };
@@ -220,7 +222,6 @@ async function run() {
     //inserted new employeeData
     app.post("/employee-data", verifyToken, async (req, res) => {
       const { email } = req.body;
-      console.log(email);
 
       if (!email) {
         return res.status(400).json({ message: "Missing name, email or uid" });
@@ -251,7 +252,6 @@ async function run() {
     //employee data get throw email query
     app.get("/employee-work-data", verifyToken, async (req, res) => {
       const email = req.query.email;
-      console.log(email);
       const filter = { email };
       const result = await employeesWorkDataCollection.find(filter).toArray();
       res.send(result);
