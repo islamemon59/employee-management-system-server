@@ -453,6 +453,68 @@ async function run() {
       res.send(result);
     });
 
+    //employees data count with aggregation
+    app.get("/employee/count/data", async (req, res) => {
+      const pipeline = [
+        {
+          $facet: {
+            // Count total documents
+            totalEmployees: [{ $count: "count" }],
+
+            // Count verified employees
+            verifiedEmployees: [
+              { $match: { status: "verified" } },
+              { $count: "count" },
+            ],
+
+            // Count unverified employees
+            unverifiedEmployees: [
+              { $match: { status: "unverified" } },
+              { $count: "count" },
+            ],
+
+            // Count by role
+            totalByRole: [
+              {
+                $group: {
+                  _id: "$role",
+                  count: { $sum: 1 },
+                },
+              },
+            ],
+          },
+        },
+      ];
+
+      const result = await employeesCollection.aggregate(pipeline).toArray();
+
+      res.send(result);
+    });
+
+    app.get("/employee/work/data/count", async (req, res) => {
+      const email = req.query.email;
+      const pipeline = [
+        {
+          // Match documents by email
+          $match: { email: "islamemon59@gmail.com" },
+        },
+        {
+          $group: {
+            _id: "$email",
+            totalTasks: { $sum: 1 },
+            totalHours: {
+              $sum: { $toInt: "$hours" }, // convert string to integer before summing
+            },
+          },
+        },
+      ];
+
+      const result = await employeesWorkDataCollection
+        .aggregate(pipeline)
+        .toArray();
+      res.send(result);
+    });
+
     await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
