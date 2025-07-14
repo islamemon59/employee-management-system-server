@@ -362,7 +362,7 @@ async function run() {
       const size = parseInt(req.query.size);
       const count = await employeePaymentData.estimatedDocumentCount({ email });
       const result = await employeePaymentData
-        .find({ email })
+        .find({ email }).sort({createdAt: -1})
         .skip(page * size)
         .limit(size)
         .toArray();
