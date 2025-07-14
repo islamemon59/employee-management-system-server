@@ -369,6 +369,14 @@ async function run() {
       res.send({ result, document: count });
     });
 
+    //checking employee isFire or not
+    app.get("/employee/isFire", async (req, res) => {
+      const email = req.query.email;
+
+      const result = await employeesCollection.findOne({email});
+      res.send(result)
+    })
+
     //employee payment request
     app.post(
       "/employee/payment/request",
